@@ -4,13 +4,17 @@
 $env:EDITOR = 'nvim'
 
 # --- ghost text from history, the zsh-autosuggestions equivalent ---
-Set-PSReadLineOption -PredictionSource HistoryAndPlugin
-Set-PSReadLineOption -PredictionViewStyle InlineView
-# Kun binds ctrl+f to accept the suggestion; same here.
-Set-PSReadLineKeyHandler -Chord 'Ctrl+f' -Function AcceptSuggestion
-
-# PSReadLine colors commands as you type - the zsh-syntax-highlighting equivalent.
-Set-PSReadLineOption -Colors @{ Command = 'Green'; Parameter = 'DarkGray'; String = 'Cyan' }
+# Only in a real terminal: prediction needs virtual terminal processing, and
+# setting it with output redirected (scripts, CI, `pwsh -Command ... | ...`)
+# throws a visible error on every invocation.
+if (-not [Console]::IsOutputRedirected -and (Get-Module -ListAvailable PSReadLine)) {
+    Set-PSReadLineOption -PredictionSource HistoryAndPlugin
+    Set-PSReadLineOption -PredictionViewStyle InlineView
+    # Kun binds ctrl+f to accept the suggestion; same here.
+    Set-PSReadLineKeyHandler -Chord 'Ctrl+f' -Function AcceptSuggestion
+    # PSReadLine colors commands as you type - the zsh-syntax-highlighting equivalent.
+    Set-PSReadLineOption -Colors @{ Command = 'Green'; Parameter = 'DarkGray'; String = 'Cyan' }
+}
 
 # --- aliases ---
 function .. { Set-Location .. }
