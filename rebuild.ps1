@@ -70,8 +70,11 @@ function Set-Link {
     if (Test-Path -LiteralPath $Target) {
         $existing = Get-Item -LiteralPath $Target -Force
         if ($existing.LinkType) {
+            # A hardlink left behind by an earlier -Fallback run is never "already
+            # correct" when a symlink was asked for: replace it so it gets upgraded.
+            $degradedStandIn = ($existing.LinkType -eq 'HardLink' -and $Type -eq 'SymbolicLink')
             $current = @($existing.Target)[0]
-            if ($current -and ($current.TrimEnd('\') -ieq $src.TrimEnd('\'))) {
+            if (-not $degradedStandIn -and $current -and ($current.TrimEnd('\') -ieq $src.TrimEnd('\'))) {
                 Write-Host "    ok    $Target" -ForegroundColor DarkGray
                 return
             }
