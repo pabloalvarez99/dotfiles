@@ -1,0 +1,37 @@
+# Managed by C:\dev\dotfiles - edit there, not here.
+# PowerShell translation of the programs.zsh block in kunchenguid/dotfiles home.nix.
+
+$env:EDITOR = 'nvim'
+
+# --- ghost text from history, the zsh-autosuggestions equivalent ---
+Set-PSReadLineOption -PredictionSource HistoryAndPlugin
+Set-PSReadLineOption -PredictionViewStyle InlineView
+# Kun binds ctrl+f to accept the suggestion; same here.
+Set-PSReadLineKeyHandler -Chord 'Ctrl+f' -Function AcceptSuggestion
+
+# PSReadLine colors commands as you type - the zsh-syntax-highlighting equivalent.
+Set-PSReadLineOption -Colors @{ Command = 'Green'; Parameter = 'DarkGray'; String = 'Cyan' }
+
+# --- aliases ---
+function .. { Set-Location .. }
+function add { git add . }
+function push { git push @args }
+function pull { git pull @args }
+function m { git switch main }
+function cc { claude --dangerously-skip-permissions @args }
+function co { codex --full-auto @args }
+
+# --- local additions ---
+function claude-kimi {
+    Get-Content "$HOME\.claude\kimi-k3.env" | ForEach-Object {
+        if ($_ -match '^([^=]+)=(.*)$') {
+            Set-Item -Path "env:$($Matches[1])" -Value $Matches[2]
+        }
+    }
+    & claude @args
+}
+
+# --- prompt ---
+if (Get-Command starship -ErrorAction SilentlyContinue) {
+    Invoke-Expression (&starship init powershell)
+}
