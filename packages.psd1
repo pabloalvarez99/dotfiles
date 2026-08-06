@@ -12,7 +12,12 @@
         'sharkdp.fd'
         'jqlang.jq'
         'wez.wezterm'
-        'DEVCOM.HackNerdFont'
+    )
+
+    # winget has no Hack Nerd Font package, so fonts come straight from the
+    # nerd-fonts releases via scripts\install-nerd-font.ps1.
+    NerdFonts = @(
+        @{ Font = 'Hack'; Family = 'Hack Nerd Font' }
     )
 
     # Installed globally with npm. Anything not on this list is not part of the

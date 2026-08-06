@@ -132,6 +132,11 @@ if ($Packages) {
         winget install --id $id --exact --silent --accept-package-agreements --accept-source-agreements
     }
 
+    Write-Host "==> fonts"
+    foreach ($f in $pkg.NerdFonts) {
+        & (Join-Path $DIR 'scripts\install-nerd-font.ps1') -Font $f.Font -Family $f.Family
+    }
+
     Write-Host "==> npm globals"
     $have = (npm ls -g --depth=0 --parseable 2>$null) | ForEach-Object { Split-Path -Leaf $_ }
     foreach ($p in $pkg.NpmGlobal) {
