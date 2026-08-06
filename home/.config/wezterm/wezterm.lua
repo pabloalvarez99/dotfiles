@@ -5,7 +5,9 @@ local config = wezterm.config_builder()
 config.color_scheme = "rose-pine-moon"
 config.font = wezterm.font("Hack Nerd Font")
 config.font_size = 15.0
-config.window_background_opacity = 0.8
+-- 0.8 is Kun's value. Raised because the desktop showing through was too much
+-- to read comfortably. 1.0 is fully opaque.
+config.window_background_opacity = 0.95
 config.hide_tab_bar_if_only_one_tab = true
 config.window_decorations = "RESIZE"
 
@@ -14,7 +16,7 @@ config.default_prog = { "pwsh.exe", "-NoLogo" }
 
 -- Dim unfocused windows so the focused one is obvious at a glance.
 local UNFOCUSED_FOREGROUND_TEXT_HSB = { hue = 1.0, saturation = 0.25, brightness = 0.45 }
-local UNFOCUSED_WINDOW_BACKGROUND_OPACITY = 0.62
+local UNFOCUSED_WINDOW_BACKGROUND_OPACITY = 0.85
 
 -- get_config_overrides() hands back a copy, so the current value is never the
 -- same table we last stored; compare the fields instead of the identity.
