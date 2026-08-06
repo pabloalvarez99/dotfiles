@@ -6,12 +6,23 @@
 #   .\rebuild.ps1              links only
 #   .\rebuild.ps1 -Packages    links, then install anything missing from packages.psd1
 #   .\rebuild.ps1 -Prune       also report npm globals that are not in the manifest
+#   .\rebuild.ps1 -Fallback    use hardlinks where symlinks are refused (see below)
+#
+# Developer Mode off means single-file symlinks are refused. -Fallback keeps going
+# with hardlinks so the rest of the setup lands, but a hardlink is a second name for
+# the same bytes, not a pointer: any program that REPLACES the file instead of
+# editing it in place (Claude Code rewriting settings.json, git checking out
+# AGENTS.md) silently detaches the two copies. Treat it as temporary and re-run
+# without -Fallback once Developer Mode is on.
 
 [CmdletBinding()]
 param(
     [switch]$Packages,
-    [switch]$Prune
+    [switch]$Prune,
+    [switch]$Fallback
 )
+
+$script:Degraded = @()
 
 $ErrorActionPreference = 'Stop'
 $DIR = $PSScriptRoot
@@ -83,11 +94,15 @@ function Set-Link {
         Write-Host "    link  $Target -> $Source" -ForegroundColor Green
     }
     catch {
-        if ($Type -eq 'SymbolicLink') {
+        if ($Type -ne 'SymbolicLink' -or -not $Fallback) {
             Write-Host "    FAIL  $Target" -ForegroundColor Red
-            Write-Host "          File symlinks need Developer Mode. Run bootstrap.ps1 elevated once." -ForegroundColor Red
+            Write-Host "          File symlinks need Developer Mode. Run bootstrap.ps1 elevated once," -ForegroundColor Red
+            Write-Host "          or re-run with -Fallback to use hardlinks in the meantime." -ForegroundColor Red
+            throw
         }
-        throw
+        New-Item -ItemType HardLink -Path $Target -Target $src -Force | Out-Null
+        $script:Degraded += $Target
+        Write-Host "    hard  $Target -> $Source (hardlink, not a symlink)" -ForegroundColor Yellow
     }
 }
 
@@ -158,5 +173,10 @@ if ($Packages) {
 
 if ($script:BackupDir) {
     Write-Host "==> displaced files moved to $script:BackupDir" -ForegroundColor Yellow
+}
+if ($script:Degraded) {
+    Write-Host "==> $($script:Degraded.Count) hardlinks stand in for symlinks. Enable Developer Mode," -ForegroundColor Yellow
+    Write-Host "    then re-run without -Fallback to upgrade them:" -ForegroundColor Yellow
+    $script:Degraded | ForEach-Object { Write-Host "    $_" -ForegroundColor Yellow }
 }
 Write-Host "==> done"
