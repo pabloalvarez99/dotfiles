@@ -22,6 +22,17 @@ function cc { claude --dangerously-skip-permissions @args }
 function co { codex --full-auto @args }
 
 # --- local additions ---
+# Second brain entry point. FM_HOME is a user environment variable, so every
+# shell gets this without dot-sourcing firstmate-home\ENV.ps1 by hand.
+function fm {
+    $script = Join-Path $env:FM_HOME 'scripts\fm.ps1'
+    if (-not $env:FM_HOME -or -not (Test-Path $script)) {
+        Write-Host "FM_HOME is not set, or $script is missing." -ForegroundColor Red
+        return
+    }
+    & $script @args
+}
+
 function claude-kimi {
     Get-Content "$HOME\.claude\kimi-k3.env" | ForEach-Object {
         if ($_ -match '^([^=]+)=(.*)$') {
