@@ -2,6 +2,12 @@
 onboarding = false
 
 [terminal]
+# Windows has no $SHELL, so herdr falls back to powershell.exe (5.1). That reads
+# a different profile path - Documents\WindowsPowerShell\ instead of
+# Documents\PowerShell\ - so none of the aliases exist and the prompt is bare.
+# Name PowerShell 7 explicitly.
+default_shell = "pwsh.exe"
+
 # Every new pane, tab, and workspace starts in the firstmate home unless an
 # explicit --cwd says otherwise. "follow" (the default) would inherit whatever
 # directory the source pane happened to be in.
