@@ -37,6 +37,10 @@ function fm {
     & $script @args
 }
 
+# Start the captain session. The first mate only exists inside the firstmate
+# repo, so this is how you reach it from a herdr pane sitting in FM_HOME.
+function firstmate { & 'C:\dev\dotfiles\scripts\firstmate.ps1' @args }
+
 function claude-kimi {
     Get-Content "$HOME\.claude\kimi-k3.env" | ForEach-Object {
         if ($_ -match '^([^=]+)=(.*)$') {
