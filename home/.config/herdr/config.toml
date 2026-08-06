@@ -1,7 +1,16 @@
 # Kun Chen's herdr keybinds, chosen to preserve tmux muscle memory.
 onboarding = false
 
+[terminal]
+# Every new pane, tab, and workspace starts in the firstmate home unless an
+# explicit --cwd says otherwise. "follow" (the default) would inherit whatever
+# directory the source pane happened to be in.
+new_cwd = "C:/dev/firstmate-home"
+
 [keys]
+# edit_scrollback is the only place herdr shells out to $EDITOR, which is nvim.
+# Unbound so herdr never opens an editor. Set it back to "prefix+e" to restore.
+edit_scrollback = ""
 prefix = "ctrl+b"
 focus_pane_left  = "prefix+h"
 focus_pane_down  = "prefix+j"
