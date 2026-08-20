@@ -7,13 +7,33 @@ $env:EDITOR = 'nvim'
 # Only in a real terminal: prediction needs virtual terminal processing, and
 # setting it with output redirected (scripts, CI, `pwsh -Command ... | ...`)
 # throws a visible error on every invocation.
+#
+# Herdr on Windows often uses Windows PowerShell 5.1 with an older PSReadLine
+# that lacks PredictionSource / AcceptSuggestion. Guard so profile never screams.
 if (-not [Console]::IsOutputRedirected -and (Get-Module -ListAvailable PSReadLine)) {
-    Set-PSReadLineOption -PredictionSource HistoryAndPlugin
-    Set-PSReadLineOption -PredictionViewStyle InlineView
-    # Kun binds ctrl+f to accept the suggestion; same here.
-    Set-PSReadLineKeyHandler -Chord 'Ctrl+f' -Function AcceptSuggestion
-    # PSReadLine colors commands as you type - the zsh-syntax-highlighting equivalent.
-    Set-PSReadLineOption -Colors @{ Command = 'Green'; Parameter = 'DarkGray'; String = 'Cyan' }
+    Import-Module PSReadLine -ErrorAction SilentlyContinue
+    # Colors work on PS 5.1 + modern PSReadLine; still wrap to be safe.
+    try {
+        Set-PSReadLineOption -Colors @{ Command = 'Green'; Parameter = 'DarkGray'; String = 'Cyan' } -ErrorAction Stop
+    } catch { }
+
+    # Prediction + AcceptSuggestion need PSReadLine 2.2+ (usually shipped with pwsh 7+).
+    $psrl = Get-Module PSReadLine
+    $psrlOk = $psrl -and ($psrl.Version -ge [version]'2.2.0')
+    $isPs7 = $PSVersionTable.PSVersion.Major -ge 7
+    if ($psrlOk -or $isPs7) {
+        try {
+            Set-PSReadLineOption -PredictionSource HistoryAndPlugin -ErrorAction Stop
+            Set-PSReadLineOption -PredictionViewStyle InlineView -ErrorAction Stop
+        } catch {
+            try { Set-PSReadLineOption -PredictionSource History -ErrorAction Stop } catch { }
+        }
+        try {
+            Set-PSReadLineKeyHandler -Chord 'Ctrl+f' -Function AcceptSuggestion -ErrorAction Stop
+        } catch {
+            try { Set-PSReadLineKeyHandler -Chord 'Ctrl+f' -Function ForwardChar -ErrorAction SilentlyContinue } catch { }
+        }
+    }
 }
 
 # --- aliases ---
@@ -52,5 +72,14 @@ function claude-kimi {
 
 # --- prompt ---
 if (Get-Command starship -ErrorAction SilentlyContinue) {
-    Invoke-Expression (&starship init powershell)
+    try {
+        Invoke-Expression (& starship init powershell)
+    } catch {
+        # ignore broken starship on old hosts
+    }
 }
+
+# Short names for Claude Code (Herdr panes / any shell). Already in firstmate-home? just:
+#   cc
+#   claude-code
+function claude-code { claude --dangerously-skip-permissions @args }

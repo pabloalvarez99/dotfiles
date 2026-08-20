@@ -30,7 +30,7 @@
     "commit-commands@claude-plugins-official": true,
     "caveman@caveman": true
   },
-  "effortLevel": "xhigh",
+  "effortLevel": "low",
   "skipDangerousModePermissionPrompt": true,
   "theme": "dark-ansi"
 }

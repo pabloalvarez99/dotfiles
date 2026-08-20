@@ -19,4 +19,4 @@ if (-not (Test-Path $fmRoot)) {
 
 Set-Location $fmRoot
 Write-Host "captain: $fmRoot  (FM_HOME=$fmHome, backend=$(Get-Content (Join-Path $fmHome 'config\backend') -ErrorAction SilentlyContinue))" -ForegroundColor DarkGray
-claude
+claude --dangerously-skip-permissions @args
